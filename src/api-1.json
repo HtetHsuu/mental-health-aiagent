@@ -1,0 +1,3545 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MentalMatters API",
+    "description": "Making mental health accessible to everyone.",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "Affirmations",
+      "description": "Affirmations are positive statements that can be used to boost mental well-being."
+    },
+    {
+      "name": "Languages",
+      "description": "Supported languages for content localization, enabling mental health resources to be accessible across different cultures and regions."
+    },
+    {
+      "name": "Moods",
+      "description": "Emotional states categorized to help users identify, track, and understand their feelings as part of mental wellness management."
+    },
+    {
+      "name": "Quotes",
+      "description": "Inspirational and supportive statements from various sources that provide motivation, comfort, and perspective for mental health journeys."
+    },
+    {
+      "name": "Resources",
+      "description": "Curated mental health support services, tools, and educational materials for crisis intervention and ongoing wellness."
+    },
+    {
+      "name": "Tags",
+      "description": "Categorization labels that organize content by themes, making it easier to find relevant mental health resources and information."
+    },
+    {
+      "name": "API Keys",
+      "description": "API keys for authentication and access control to the Mental Matters API."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health Check",
+        "description": "Check if the API is running properly.",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "operationId": "getIndex",
+        "tags": [
+          "Root"
+        ],
+        "summary": "Welcome to MentalMatters API",
+        "description": "The root route of the API, providing a welcome message.",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/affirmations/": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "self-esteem",
+                  "type": "string"
+                },
+                {
+                  "const": "anxiety",
+                  "type": "string"
+                },
+                {
+                  "const": "motivation",
+                  "type": "string"
+                },
+                {
+                  "const": "gratitude",
+                  "type": "string"
+                },
+                {
+                  "const": "mindfulness",
+                  "type": "string"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "category",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 5,
+              "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+              "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')"
+            },
+            "in": "query",
+            "name": "language",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "array",
+              "maxItems": 10,
+              "error": "Maximum 10 tags allowed",
+              "items": {
+                "minLength": 1,
+                "maxLength": 50,
+                "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                "type": "string"
+              }
+            },
+            "in": "query",
+            "name": "tags",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "error": "Page must be a positive number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "error": "Limit must be between 1 and 100"
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "operationId": "getAffirmations",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Get all affirmations",
+        "description": "Retrieve a list of all approved affirmations with their associated tags. Supports filtering by category, language, and tags, as well as pagination.",
+        "responses": {
+          "200": {}
+        }
+      },
+      "post": {
+        "parameters": [],
+        "operationId": "createAffirmationRequest",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Create new affirmation",
+        "description": "Submit a new affirmation for approval. When submitted by a regular user, the affirmation will require admin approval before becoming visible. Admin users can create approved affirmations directly.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "category",
+                  "language"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "category",
+                  "language"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "category",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/affirmations/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "getAffirmationsById",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Get affirmation by ID",
+        "description": "Retrieve a specific approved affirmation by its unique identifier",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/affirmations/admin/pending": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "error": "Page must be a positive number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "error": "Limit must be between 1 and 100"
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "operationId": "getPendingAffirmations",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Get pending affirmations",
+        "description": "Retrieve a list of affirmations that are pending approval. Only accessible by admin users.",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/affirmations/admin/": {
+      "post": {
+        "parameters": [],
+        "operationId": "createAffirmation",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Create a new affirmation",
+        "description": "Creates a new affirmation entry with optional tags. Admin-created affirmations are automatically approved.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "category",
+                  "language"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "category",
+                  "language"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "category",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/affirmations/admin/{id}": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "updateAffirmation",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Update an existing affirmation",
+        "description": "Updates text, category, language, and tags for an existing affirmation by ID. If tags are provided, existing tags will be replaced with the new ones.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "text": {
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "error": "Text must be between 1 and 500 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "self-esteem",
+                        "type": "string"
+                      },
+                      {
+                        "const": "anxiety",
+                        "type": "string"
+                      },
+                      {
+                        "const": "motivation",
+                        "type": "string"
+                      },
+                      {
+                        "const": "gratitude",
+                        "type": "string"
+                      },
+                      {
+                        "const": "mindfulness",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 10,
+                    "error": "Maximum 10 tags allowed",
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                      "error": "Tag must be 1-50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "deleteAffirmation",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Delete an affirmation",
+        "description": "Deletes an affirmation by its ID. This action cannot be undone.",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/affirmations/admin/{id}/approve": {
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "toggleAffirmationApproval",
+        "tags": [
+          "Affirmations"
+        ],
+        "summary": "Approve or unapprove an affirmation",
+        "description": "Sets an affirmation's approval status and updates its approval date. Only approved affirmations are visible to regular users.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "approved"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "approved"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "approved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/languages/": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}$",
+              "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)"
+            },
+            "in": "query",
+            "name": "code",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "error": "Language name must be between 1 and 100 characters"
+            },
+            "in": "query",
+            "name": "name",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "error": "Page must be a positive number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "error": "Limit must be between 1 and 100"
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "operationId": "getLanguages",
+        "tags": [
+          "Languages"
+        ],
+        "summary": "Get all languages",
+        "description": "Retrieve a list of all supported languages with optional filtering by code or name and pagination support",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/languages/{code}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}$",
+              "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)"
+            },
+            "in": "path",
+            "name": "code",
+            "required": true
+          }
+        ],
+        "operationId": "getLanguagesByCode",
+        "tags": [
+          "Languages"
+        ],
+        "summary": "Get language by code",
+        "description": "Retrieve a specific language by its ISO code",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/languages/admin/": {
+      "post": {
+        "parameters": [],
+        "operationId": "createLanguage",
+        "tags": [
+          "Admin",
+          "Languages"
+        ],
+        "summary": "Create a language",
+        "description": "Creates a new language entry with ISO code and name",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Language name must be between 1 and 100 characters",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Language name must be between 1 and 100 characters",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Language name must be between 1 and 100 characters",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/languages/admin/{code}": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}$",
+              "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)"
+            },
+            "in": "path",
+            "name": "code",
+            "required": true
+          }
+        ],
+        "operationId": "updateLanguage",
+        "tags": [
+          "Admin",
+          "Languages"
+        ],
+        "summary": "Update a language",
+        "description": "Updates an existing language's name by its ISO code",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Language name must be between 1 and 100 characters",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Language name must be between 1 and 100 characters",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Language name must be between 1 and 100 characters",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}$",
+              "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)"
+            },
+            "in": "path",
+            "name": "code",
+            "required": true
+          }
+        ],
+        "operationId": "deleteLanguage",
+        "tags": [
+          "Admin",
+          "Languages"
+        ],
+        "summary": "Delete a language",
+        "description": "Permanently removes a language from the database by its ISO code",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/moods/": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}$",
+              "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)"
+            },
+            "in": "query",
+            "name": "language",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "error": "Page must be a positive number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "error": "Limit must be between 1 and 100"
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "operationId": "getMoods",
+        "tags": [
+          "Moods"
+        ],
+        "summary": "Get all moods",
+        "description": "Retrieve a list of all moods with optional language filtering and pagination",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/moods/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "getMoodsById",
+        "tags": [
+          "Moods"
+        ],
+        "summary": "Get mood by ID",
+        "description": "Retrieve a specific mood by its unique identifier",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/moods/admin/": {
+      "post": {
+        "parameters": [],
+        "operationId": "postMoodsAdmin",
+        "tags": [
+          "Moods"
+        ],
+        "summary": "Create a new mood (Admin)",
+        "description": "Create a new mood entry (requires admin privileges)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Mood name must be between 1 and 100 characters",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 500,
+                    "error": "Description must be less than 500 characters",
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "maxLength": 10,
+                    "error": "Emoji must be less than 10 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "language"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Mood name must be between 1 and 100 characters",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 500,
+                    "error": "Description must be less than 500 characters",
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "maxLength": 10,
+                    "error": "Emoji must be less than 10 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "language"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Mood name must be between 1 and 100 characters",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 500,
+                    "error": "Description must be less than 500 characters",
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "maxLength": 10,
+                    "error": "Emoji must be less than 10 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/moods/admin/{id}": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "putMoodsAdminById",
+        "tags": [
+          "Moods"
+        ],
+        "summary": "Update a mood (Admin)",
+        "description": "Update an existing mood entry (requires admin privileges)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Mood name must be between 1 and 100 characters",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 500,
+                    "error": "Description must be less than 500 characters",
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "maxLength": 10,
+                    "error": "Emoji must be less than 10 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Mood name must be between 1 and 100 characters",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 500,
+                    "error": "Description must be less than 500 characters",
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "maxLength": 10,
+                    "error": "Emoji must be less than 10 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "error": "Mood name must be between 1 and 100 characters",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 500,
+                    "error": "Description must be less than 500 characters",
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "maxLength": 10,
+                    "error": "Emoji must be less than 10 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "pattern": "^[a-z]{2,3}$",
+                    "error": "Language code must be a valid ISO 639-1 code (2-3 lowercase letters)",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "deleteMoodsAdminById",
+        "tags": [
+          "Moods"
+        ],
+        "summary": "Delete a mood (Admin)",
+        "description": "Delete an existing mood entry (requires admin privileges)",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/quotes/": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 50,
+              "error": "Category must be no more than 50 characters"
+            },
+            "in": "query",
+            "name": "category",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 5,
+              "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+              "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')"
+            },
+            "in": "query",
+            "name": "language",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "error": "Author must be no more than 100 characters"
+            },
+            "in": "query",
+            "name": "author",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "error": "Page must be a positive number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "error": "Limit must be between 1 and 100"
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "operationId": "getAllQuotes",
+        "tags": [
+          "Quotes"
+        ],
+        "summary": "Get all quotes",
+        "description": "Retrieve a paginated list of all quotes with optional filtering by language, category, or author",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/quotes/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "getQuoteById",
+        "tags": [
+          "Quotes"
+        ],
+        "summary": "Get quote by ID",
+        "description": "Retrieve a specific quote by its unique identifier",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/quotes/admin/": {
+      "post": {
+        "parameters": [],
+        "operationId": "createQuote",
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "tags": [
+          "Admin",
+          "Quotes"
+        ],
+        "summary": "Create a new quote",
+        "description": "Creates a new inspirational quote with author, category, and language information",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteText": {
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "error": "Quote text must be between 1 and 1000 characters",
+                    "type": "string"
+                  },
+                  "author": {
+                    "maxLength": 100,
+                    "error": "Author must be no more than 100 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "maxLength": 50,
+                    "error": "Category must be no more than 50 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quoteText",
+                  "language"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteText": {
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "error": "Quote text must be between 1 and 1000 characters",
+                    "type": "string"
+                  },
+                  "author": {
+                    "maxLength": 100,
+                    "error": "Author must be no more than 100 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "maxLength": 50,
+                    "error": "Category must be no more than 50 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quoteText",
+                  "language"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteText": {
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "error": "Quote text must be between 1 and 1000 characters",
+                    "type": "string"
+                  },
+                  "author": {
+                    "maxLength": 100,
+                    "error": "Author must be no more than 100 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "maxLength": 50,
+                    "error": "Category must be no more than 50 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quoteText",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/quotes/admin/{id}": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "updateQuote",
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "tags": [
+          "Admin",
+          "Quotes"
+        ],
+        "summary": "Update a quote",
+        "description": "Updates an existing quote's text, author, category, or language by its ID",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteText": {
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "error": "Quote text must be between 1 and 1000 characters",
+                    "type": "string"
+                  },
+                  "author": {
+                    "maxLength": 100,
+                    "error": "Author must be no more than 100 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "maxLength": 50,
+                    "error": "Category must be no more than 50 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteText": {
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "error": "Quote text must be between 1 and 1000 characters",
+                    "type": "string"
+                  },
+                  "author": {
+                    "maxLength": 100,
+                    "error": "Author must be no more than 100 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "maxLength": 50,
+                    "error": "Category must be no more than 50 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteText": {
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "error": "Quote text must be between 1 and 1000 characters",
+                    "type": "string"
+                  },
+                  "author": {
+                    "maxLength": 100,
+                    "error": "Author must be no more than 100 characters",
+                    "type": "string"
+                  },
+                  "category": {
+                    "maxLength": 50,
+                    "error": "Category must be no more than 50 characters",
+                    "type": "string"
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 5,
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "error": "Language must be a valid ISO language code (e.g., 'en', 'en-US')",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "deleteQuote",
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "tags": [
+          "Admin",
+          "Quotes"
+        ],
+        "summary": "Delete a quote",
+        "description": "Permanently removes a quote from the database by its ID",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/resources/": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "hotline",
+                  "type": "string"
+                },
+                {
+                  "const": "article",
+                  "type": "string"
+                },
+                {
+                  "const": "app",
+                  "type": "string"
+                },
+                {
+                  "const": "video",
+                  "type": "string"
+                },
+                {
+                  "const": "website",
+                  "type": "string"
+                },
+                {
+                  "const": "book",
+                  "type": "string"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "category",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10
+            },
+            "in": "query",
+            "name": "language",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "array",
+              "items": {
+                "minLength": 1,
+                "maxLength": 50,
+                "type": "string"
+              }
+            },
+            "in": "query",
+            "name": "tags",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "operationId": "getResources",
+        "tags": [
+          "Resources"
+        ],
+        "summary": "Get all resources",
+        "description": "Get all resources with optional filtering and pagination",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/resources/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "getResourcesById",
+        "tags": [
+          "Resources"
+        ],
+        "summary": "Get resource by ID",
+        "description": "Retrieve a specific mental health resource by its unique identifier",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/resources/admin/": {
+      "post": {
+        "parameters": [],
+        "operationId": "postResourcesAdmin",
+        "tags": [
+          "Admin",
+          "Resources"
+        ],
+        "summary": "Create a new resource",
+        "description": "Create a new mental health resource",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "url": {
+                    "pattern": "^https?://.+",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "hotline",
+                        "type": "string"
+                      },
+                      {
+                        "const": "article",
+                        "type": "string"
+                      },
+                      {
+                        "const": "app",
+                        "type": "string"
+                      },
+                      {
+                        "const": "video",
+                        "type": "string"
+                      },
+                      {
+                        "const": "website",
+                        "type": "string"
+                      },
+                      {
+                        "const": "book",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "url",
+                  "category",
+                  "language"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "url": {
+                    "pattern": "^https?://.+",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "hotline",
+                        "type": "string"
+                      },
+                      {
+                        "const": "article",
+                        "type": "string"
+                      },
+                      {
+                        "const": "app",
+                        "type": "string"
+                      },
+                      {
+                        "const": "video",
+                        "type": "string"
+                      },
+                      {
+                        "const": "website",
+                        "type": "string"
+                      },
+                      {
+                        "const": "book",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "url",
+                  "category",
+                  "language"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "url": {
+                    "pattern": "^https?://.+",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "hotline",
+                        "type": "string"
+                      },
+                      {
+                        "const": "article",
+                        "type": "string"
+                      },
+                      {
+                        "const": "app",
+                        "type": "string"
+                      },
+                      {
+                        "const": "video",
+                        "type": "string"
+                      },
+                      {
+                        "const": "website",
+                        "type": "string"
+                      },
+                      {
+                        "const": "book",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "url",
+                  "category",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/resources/admin/{id}": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "putResourcesAdminById",
+        "tags": [
+          "Admin",
+          "Resources"
+        ],
+        "summary": "Update a resource",
+        "description": "Update an existing mental health resource",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "url": {
+                    "pattern": "^https?://.+",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "hotline",
+                        "type": "string"
+                      },
+                      {
+                        "const": "article",
+                        "type": "string"
+                      },
+                      {
+                        "const": "app",
+                        "type": "string"
+                      },
+                      {
+                        "const": "video",
+                        "type": "string"
+                      },
+                      {
+                        "const": "website",
+                        "type": "string"
+                      },
+                      {
+                        "const": "book",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "url": {
+                    "pattern": "^https?://.+",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "hotline",
+                        "type": "string"
+                      },
+                      {
+                        "const": "article",
+                        "type": "string"
+                      },
+                      {
+                        "const": "app",
+                        "type": "string"
+                      },
+                      {
+                        "const": "video",
+                        "type": "string"
+                      },
+                      {
+                        "const": "website",
+                        "type": "string"
+                      },
+                      {
+                        "const": "book",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "url": {
+                    "pattern": "^https?://.+",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "const": "hotline",
+                        "type": "string"
+                      },
+                      {
+                        "const": "article",
+                        "type": "string"
+                      },
+                      {
+                        "const": "app",
+                        "type": "string"
+                      },
+                      {
+                        "const": "video",
+                        "type": "string"
+                      },
+                      {
+                        "const": "website",
+                        "type": "string"
+                      },
+                      {
+                        "const": "book",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "deleteResourcesAdminById",
+        "tags": [
+          "Admin",
+          "Resources"
+        ],
+        "summary": "Delete a resource",
+        "description": "Delete an existing mental health resource",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/resources/admin/{id}/tags": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "postResourcesAdminByIdTags",
+        "tags": [
+          "Admin",
+          "Resources"
+        ],
+        "summary": "Add tags to a resource",
+        "description": "Add tags to an existing mental health resource",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tags"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tags"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tags"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "deleteResourcesAdminByIdTags",
+        "tags": [
+          "Admin",
+          "Resources"
+        ],
+        "summary": "Remove tags from a resource",
+        "description": "Remove specific tags from an existing mental health resource",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tags"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tags"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tags"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/tags/": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 50,
+              "error": "Search term must be no more than 50 characters"
+            },
+            "in": "query",
+            "name": "name",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "error": "Page must be a positive number"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "error": "Limit must be between 1 and 100"
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "operationId": "getAllTags",
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Get all tags",
+        "description": "Retrieve a list of all tags with optional filtering by name and pagination",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/tags/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "getTagById",
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Get a tag by ID",
+        "description": "Retrieve a specific tag by its unique identifier",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/tags/admin/": {
+      "post": {
+        "parameters": [],
+        "operationId": "createTag",
+        "tags": [
+          "Admin",
+          "Tags"
+        ],
+        "summary": "Create a tag",
+        "description": "Creates a new tag for categorizing content",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                    "error": "Tag name must be between 1 and 50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                    "error": "Tag name must be between 1 and 50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                    "error": "Tag name must be between 1 and 50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/tags/admin/{id}": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "updateTag",
+        "tags": [
+          "Admin",
+          "Tags"
+        ],
+        "summary": "Update a tag",
+        "description": "Updates an existing tag's name by its ID",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                    "error": "Tag name must be between 1 and 50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                    "error": "Tag name must be between 1 and 50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "pattern": "^[a-zA-Z0-9\\s-_]+$",
+                    "error": "Tag name must be between 1 and 50 characters and contain only letters, numbers, spaces, hyphens, and underscores",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "deleteTag",
+        "tags": [
+          "Admin",
+          "Tags"
+        ],
+        "summary": "Delete a tag",
+        "description": "Permanently removes a tag from the database by its ID",
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/api-key/": {
+      "post": {
+        "parameters": [],
+        "operationId": "postApi-key",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Create new API key",
+        "description": "Generate a new API key for accessing the Mental Matters API",
+        "responses": {
+          "201": {
+            "description": "API key created successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid input data"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-key/me/": {
+      "get": {
+        "operationId": "getCurrentApiKey",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Get current API key",
+        "description": "Retrieves information about the API key used for the current request",
+        "responses": {
+          "200": {
+            "description": "API key information retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          }
+        }
+      },
+      "patch": {
+        "parameters": [],
+        "operationId": "updateCurrentApiKey",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Update current API key",
+        "description": "Updates the label of the API key used for the current request",
+        "responses": {
+          "200": {
+            "description": "API key updated successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revokeCurrentApiKey",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Revoke current API key",
+        "description": "Revokes the API key used for the current request, preventing further use",
+        "responses": {
+          "200": {
+            "description": "API key revoked successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api-key/me/regenerate": {
+      "post": {
+        "operationId": "regenerateCurrentApiKey",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Regenerate current API key",
+        "description": "Generates a new API key to replace the current one, invalidating the old key",
+        "responses": {
+          "200": {
+            "description": "API key regenerated successfully"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api-key/admin/": {
+      "post": {
+        "parameters": [],
+        "operationId": "adminCreateApiKey",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "Create API key (admin)",
+        "description": "Creates a new API key with specified role (admin only)",
+        "responses": {
+          "201": {
+            "description": "API key created successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "anyOf": [
+                          {
+                            "const": "USER",
+                            "type": "string"
+                          },
+                          {
+                            "const": "ADMIN",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "anyOf": [
+                          {
+                            "const": "USER",
+                            "type": "string"
+                          },
+                          {
+                            "const": "ADMIN",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "anyOf": [
+                          {
+                            "const": "USER",
+                            "type": "string"
+                          },
+                          {
+                            "const": "ADMIN",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "USER",
+                  "type": "string"
+                },
+                {
+                  "const": "ADMIN",
+                  "type": "string"
+                }
+              ]
+            },
+            "in": "query",
+            "name": "role",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query",
+            "name": "revoked",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "label",
+            "required": false
+          }
+        ],
+        "operationId": "adminListApiKeys",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "List all API keys",
+        "description": "Retrieves a paginated list of all API keys in the system with optional filtering (admin only)",
+        "responses": {
+          "200": {
+            "description": "API keys retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid query parameters"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api-key/admin/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "number"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "adminGetApiKey",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "Get API key by ID",
+        "description": "Retrieves a specific API key by its ID (admin only)",
+        "responses": {
+          "200": {
+            "description": "API key retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid API key ID"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      },
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "number"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "adminUpdateApiKey",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "Update API key",
+        "description": "Updates an API key's label and/or role by its ID (admin only)",
+        "responses": {
+          "200": {
+            "description": "API key updated successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid API key ID or input data"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "anyOf": [
+                      {
+                        "const": "USER",
+                        "type": "string"
+                      },
+                      {
+                        "const": "ADMIN",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "anyOf": [
+                      {
+                        "const": "USER",
+                        "type": "string"
+                      },
+                      {
+                        "const": "ADMIN",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "anyOf": [
+                      {
+                        "const": "USER",
+                        "type": "string"
+                      },
+                      {
+                        "const": "ADMIN",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "number"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "adminDeleteApiKey",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "Delete API key",
+        "description": "Permanently deletes an API key by its ID (admin only). This action cannot be undone.",
+        "responses": {
+          "200": {
+            "description": "API key deleted successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid API key ID"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api-key/admin/{id}/regenerate": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "number"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "adminRegenerateApiKey",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "Regenerate API key",
+        "description": "Generates a new API key to replace the existing one, invalidating the old key (admin only)",
+        "responses": {
+          "200": {
+            "description": "API key regenerated successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid API key ID"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api-key/admin/{id}/revoke": {
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "number"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "adminRevokeApiKey",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "Revoke API key",
+        "description": "Revokes an API key by its ID, preventing further use (admin only)",
+        "responses": {
+          "200": {
+            "description": "API key revoked successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid API key ID"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api-key/admin/{id}/unrevoke": {
+      "patch": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "number"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "operationId": "adminUnrevokeApiKey",
+        "tags": [
+          "Admin",
+          "API Keys"
+        ],
+        "summary": "Unrevoke API key",
+        "description": "Unrevokes an API key by its ID, allowing it to be used again (admin only)",
+        "responses": {
+          "200": {
+            "description": "API key unrevoked successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid API key ID"
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing API key"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient API key role"
+          },
+          "404": {
+            "description": "API key not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}
