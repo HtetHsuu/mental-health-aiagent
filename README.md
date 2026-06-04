@@ -167,5 +167,6 @@ Serenity is **not** a replacement for professional mental health care. If you or
 ---
 
 ## 📄 License
+@HtetHsuu all rights reserved
 
-MIT License — free to use and modify.
+MIT License
